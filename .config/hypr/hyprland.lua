@@ -1,13 +1,5 @@
--- Sun  4 Oct 05:17:52 UTC 2026
---    useful resizing to almost maximum alt Resize X
--- Sun  4 Oct 03:51:08 UTC 2026
---   this version indexes workspaces for sent windows
--- Sun  4 Oct 02:21:18 UTC 2026
---   this version always floats most things initally.
--- Sun  4 Oct 02:13:12 UTC 2026
--- Sat  3 Oct 19:30:50 UTC 2026
--- was: Sat  3 Oct 19:18:08 UTC 2026
---      Sat  3 Oct 19:05:38 UTC 2026
+-- Thu 26 Nov 14:32:48 UTC 2026
+
 -- This is an example Hyprland Lua config file.
 -- Refer to the wiki for more information.
 -- https://wiki.hypr.land/Configuring/Start/
@@ -42,6 +34,7 @@ hl.monitor({
 local terminal    = "foot"
 local fileManager = "dolphin"
 local menu        = "hyprlauncher"
+local fterminal   = "setupFootInFullReducedFont"
 
 
 -------------------
@@ -172,22 +165,6 @@ hl.animation({ leaf = "workspacesOut", enabled = true,  speed = 1.94, bezier = "
 hl.animation({ leaf = "zoomFactor",    enabled = true,  speed = 7,    bezier = "quick" })
 
 -- Ref https://wiki.hypr.land/Configuring/Basics/Workspace-Rules/
--- "Smart gaps" / "No gaps when only"
--- uncomment all if you wish to use that.
--- hl.workspace_rule({ workspace = "w[tv1]", gaps_out = 0, gaps_in = 0 })
--- hl.workspace_rule({ workspace = "f[1]",   gaps_out = 0, gaps_in = 0 })
--- hl.window_rule({
---     name  = "no-gaps-wtv1",
---     match = { float = false, workspace = "w[tv1]" },
---     border_size = 0,
---     rounding    = 0,
--- })
--- hl.window_rule({
---     name  = "no-gaps-f1",
---     match = { float = false, workspace = "f[1]" },
---     border_size = 0,
---     rounding    = 0,
--- })
 
 -- See https://wiki.hypr.land/Configuring/Layouts/Dwindle-Layout/ for more
 hl.config({
@@ -264,93 +241,249 @@ hl.device({
 
 local mainMod = "SUPER" -- Sets "Windows" key as main modifier
 
+hl.bind("ALT + SHIFT + right", hl.dsp.window.move({ x =  10, y =   0, relative = true }), { repeating = true })
+hl.bind("ALT + SHIFT +  left", hl.dsp.window.move({ x = -10, y =   0, relative = true }), { repeating = true })
+hl.bind("ALT + SHIFT +    up", hl.dsp.window.move({ x =   0, y = -10, relative = true }), { repeating = true })
+hl.bind("ALT + SHIFT +  down", hl.dsp.window.move({ x =   0, y =  10, relative = true }), { repeating = true })
+
 -- local ref. https://wiki.hypr.land/configuring/core/binds/submaps/
+
 -- Switch to a submap called `resize`.
 hl.bind("ALT + R", hl.dsp.submap("resize"))
 
--- Start a submap called "resize".
 hl.define_submap("resize", function()
 
     -- Set repeating binds for resizing the active window.
 
     hl.bind("right", hl.dsp.window.resize({ x =  10, y =   0, relative = true}), { repeating = true })
     hl.bind("left",  hl.dsp.window.resize({ x = -10, y =   0, relative = true}), { repeating = true })
-    hl.bind("up",    hl.dsp.window.resize({ x =   0, y =  10, relative = true}), { repeating = true })
-    hl.bind("down",  hl.dsp.window.resize({ x =   0, y = -10, relative = true}), { repeating = true })
+    hl.bind("down",  hl.dsp.window.resize({ x =   0, y =  10, relative = true}), { repeating = true })
+    hl.bind("up",    hl.dsp.window.resize({ x =   0, y = -10, relative = true}), { repeating = true })
 
+    hl.bind("U", function()
+        hl.dispatch(
+            hl.dsp.window.center({  })
+        )
+        hl.dispatch(
+            hl.dsp.window.move(
+                { x = 800, y = 0, relative = false }
+            ),
+                { repeating = false }
+        )
+        hl.dispatch(
+            hl.dsp.window.resize(
+                { x = 1890, y = 1020, relative = false }
+            ),
+                { repeating = false }
+        )
+        hl.dispatch( hl.dsp.window.center({  }))
+        hl.dispatch(hl.dsp.submap("reset"))
+    end)
 
-    hl.bind("U",
-        hl.dsp.window.resize(
-            {
-                x =  1890,
-                y =  1020,
-                relative = false
-            }
-        ),
-        hl.dsp.submap("reset")
-    )
+-- ###bookmark
 
+    hl.bind("Y", function()
+        hl.dispatch(
+            hl.dsp.window.resize(
+                { x = 3890, y = 1020, relative = false }
+            ),
+                { repeating = false }
+        )
+        hl.dispatch( hl.dsp.window.center({  }))
+        hl.dispatch( hl.dsp.window.move( { x = 14, y = 29, relative = false }), { repeating = false })
+        hl.dispatch(hl.dsp.submap("reset"))
+    end)
 
-    hl.bind("X", hl.dsp.window.resize(
-            {
-                x =  1890,
-                y =  1020,
-                relative = false
-            }
-        ),
-            {
-                repeating = false
-            }
-    )
+    hl.bind("X", function()
+        hl.dispatch(
+            hl.dsp.window.resize(
+                { x = 1890, y = 1020, relative = false }
+            ),
+                { repeating = false }
+        )
+        hl.dispatch( hl.dsp.window.center({  }))
+        hl.dispatch( hl.dsp.window.move( { x = 14, y = 29, relative = false }), { repeating = false })
+        hl.dispatch(hl.dsp.submap("reset"))
+    end)
 
+    -- temporary use of "Z" as it is very rare
+    -- note: out of theme+liness - this is a MOVE so it's just for syntax reaping
+    hl.bind("Z", function()
+      hl.dispatch(hl.dsp.window.move({workspace = "10"}))
+      hl.dispatch(hl.dsp.submap("reset"))
+    end)
 
     -- Use `reset` to go back to the global submap
     hl.bind("escape", hl.dsp.submap("reset"))
-
+    -- catch-all TODO: when or why use it at all - does it fix anything
+    hl.dsp.submap("reset")
 end)
+
 
 -- Keybinds further down will be global again...
 
 -- Example binds, see https://wiki.hypr.land/Configuring/Basics/Binds/ for more
 hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(terminal))
-hl.bind("ALT + SHIFT + F", hl.dsp.exec_cmd(terminal))
+hl.bind("ALT + SHIFT + F", hl.dsp.exec_cmd(fterminal))
 hl.bind("ALT + RETURN",     hl.dsp.exec_cmd(terminal))
 
-hl.bind("ALT + 0",             hl.dsp.focus({ workspace = "10"}))
-hl.bind("ALT + SHIFT + 0",     hl.dsp.window.move(  {   workspace = "10" }    ))
-hl.bind("ALT + 1",             hl.dsp.focus({ workspace = "11"}))
-hl.bind("ALT + SHIFT + 1",     hl.dsp.window.move(  {   workspace = "11" }    ))
-hl.bind("ALT + 2",             hl.dsp.focus({ workspace = "12"}))
-hl.bind("ALT + SHIFT + 2",     hl.dsp.window.move(  {   workspace = "12" }    ))
-hl.bind("ALT + 3",             hl.dsp.focus({ workspace = "13"}))
-hl.bind("ALT + SHIFT + 3",     hl.dsp.window.move(  {   workspace = "13" }    ))
-hl.bind("ALT + 4",             hl.dsp.focus({ workspace = "14"}))
-hl.bind("ALT + SHIFT + 4",     hl.dsp.window.move(  {   workspace = "14" }    ))
-hl.bind("ALT + 5",             hl.dsp.focus({ workspace = "15"}))
-hl.bind("ALT + SHIFT + 5",     hl.dsp.window.move(  {   workspace = "15" }    ))
-hl.bind("ALT + 6",             hl.dsp.focus({ workspace = "16"}))
-hl.bind("ALT + SHIFT + 6",     hl.dsp.window.move(  {   workspace = "16" }    ))
-hl.bind("ALT + 7",             hl.dsp.focus({ workspace = "17"}))
-hl.bind("ALT + SHIFT + 7",     hl.dsp.window.move(  {   workspace = "17" }    ))
-hl.bind("ALT + 8",             hl.dsp.focus({ workspace = "18"}))
-hl.bind("ALT + SHIFT + 8",     hl.dsp.window.move(  {   workspace = "18" }    ))
-hl.bind("ALT + 9",             hl.dsp.focus({ workspace = "19"}))
-hl.bind("ALT + SHIFT + 9",     hl.dsp.window.move(  {   workspace = "19" }    ))
+-- say 'alt + 0' then release all keys - then tap an int 1-9 or maybe 0 also, to go to > wksp 9
 
--- hl.bind("ALT + SHIFT + RETURN",     hl.dsp.window.move(  {   workspace = "10" }    ))
--- hl.bind("ALT + SHIFT + RETURN",     hl.dsp.window.move(  {   workspace = "11" }    ))
--- hl.bind("ALT + SHIFT + RETURN",     hl.dsp.window.move(  {   workspace = "12" }    ))
--- hl.bind("ALT + SHIFT + RETURN",     hl.dsp.window.move(  {   workspace = "13" }    ))
--- hl.bind("ALT + SHIFT + RETURN",     hl.dsp.window.move(  {   workspace = "14" }    ))
--- hl.bind("ALT + SHIFT + RETURN",     hl.dsp.window.move(  {   workspace = "15" }    ))
--- hl.bind("ALT + SHIFT + RETURN",     hl.dsp.window.move(  {   workspace = "16" }    ))
--- hl.bind("ALT + SHIFT + RETURN",     hl.dsp.window.move(  {   workspace = "17" }    ))
--- hl.bind("ALT + SHIFT + RETURN",     hl.dsp.window.move(  {   workspace = "17" }    ))
--- hl.bind("ALT + SHIFT + RETURN",     hl.dsp.window.move(  {   workspace = "18" }    ))
--- hl.bind("ALT + SHIFT + RETURN",     hl.dsp.window.move(  {   workspace = "19" }    ))
+local peek_cmd = "workspace-indicator --peek"
+
+hl.bind("ALT + i", hl.dsp.exec_cmd(peek_cmd), { description = "Show workspace indicator" })
+
+hl.bind("ALT + SHIFT + 0", hl.dsp.submap("move_to_wkspc_ten_plus"))
+
+hl.define_submap("move_to_wkspc_ten_plus", function()
+
+    hl.bind("1", function()
+      hl.dispatch(hl.dsp.window.move({workspace = "11"}))
+      hl.dispatch(hl.dsp.submap("reset"))
+    end)
+
+    hl.bind("2", function()
+      hl.dispatch(hl.dsp.window.move({workspace = "12"}))
+      hl.dispatch(hl.dsp.submap("reset"))
+    end)
+
+    hl.bind("3", function()
+      hl.dispatch(hl.dsp.window.move({workspace = "13"}))
+      hl.dispatch(hl.dsp.submap("reset"))
+    end)
+
+    hl.bind("4", function()
+      hl.dispatch(hl.dsp.window.move({workspace = "14"}))
+      hl.dispatch(hl.dsp.submap("reset"))
+    end)
+
+    hl.bind("5", function()
+      hl.dispatch(hl.dsp.window.move({workspace = "15"}))
+      hl.dispatch(hl.dsp.submap("reset"))
+    end)
+
+    hl.bind("6", function()
+      hl.dispatch(hl.dsp.window.move({workspace = "16"}))
+      hl.dispatch(hl.dsp.submap("reset"))
+    end)
+
+    hl.bind("7", function()
+      hl.dispatch(hl.dsp.window.move({workspace = "17"}))
+      hl.dispatch(hl.dsp.submap("reset"))
+    end)
+
+    hl.bind("8", function()
+      hl.dispatch(hl.dsp.window.move({workspace = "18"}))
+      hl.dispatch(hl.dsp.submap("reset"))
+    end)
+
+    hl.bind("2", function()
+      hl.dispatch(hl.dsp.window.move({workspace = "12"}))
+      hl.dispatch(hl.dsp.submap("reset"))
+    end)
+
+    hl.bind("9", function()
+      hl.dispatch(hl.dsp.window.move({workspace = "19"}))
+      hl.dispatch(hl.dsp.submap("reset"))
+    end)
+
+    hl.bind("0", function()
+      hl.dispatch(hl.dsp.window.move({workspace = "10"}))
+      hl.dispatch(hl.dsp.submap("reset"))
+    end)
+
+
+    hl.bind("escape", hl.dsp.submap("reset"))
+    hl.dsp.submap("reset")
+end)
+
+hl.bind("ALT + 0", hl.dsp.submap("goto_wkspc_ten_plus"))
+
+hl.define_submap("goto_wkspc_ten_plus", function()
+
+    hl.bind("1", function()
+      hl.dispatch(hl.dsp.focus({workspace = "11"}))
+      hl.dispatch(hl.dsp.submap("reset"))
+    end)
+
+    hl.bind("2", function()
+      hl.dispatch(hl.dsp.focus({workspace = "12"}))
+      hl.dispatch(hl.dsp.submap("reset"))
+    end)
+
+    hl.bind("3", function()
+      hl.dispatch(hl.dsp.focus({workspace = "13"}))
+      hl.dispatch(hl.dsp.submap("reset"))
+    end)
+
+    hl.bind("4", function()
+      hl.dispatch(hl.dsp.focus({workspace = "14"}))
+      hl.dispatch(hl.dsp.submap("reset"))
+    end)
+
+    hl.bind("5", function()
+      hl.dispatch(hl.dsp.focus({workspace = "15"}))
+      hl.dispatch(hl.dsp.submap("reset"))
+    end)
+
+    hl.bind("6", function()
+      hl.dispatch(hl.dsp.focus({workspace = "16"}))
+      hl.dispatch(hl.dsp.submap("reset"))
+    end)
+
+    hl.bind("7", function()
+      hl.dispatch(hl.dsp.focus({workspace = "17"}))
+      hl.dispatch(hl.dsp.submap("reset"))
+    end)
+
+    hl.bind("8", function()
+      hl.dispatch(hl.dsp.focus({workspace = "18"}))
+      hl.dispatch(hl.dsp.submap("reset"))
+    end)
+
+    hl.bind("9", function()
+      hl.dispatch(hl.dsp.focus({workspace = "19"}))
+      hl.dispatch(hl.dsp.submap("reset"))
+    end)
+
+    hl.bind("0", function()
+      hl.dispatch(hl.dsp.focus({workspace = "10"}))
+      hl.dispatch(hl.dsp.submap("reset"))
+    end)
+
+    hl.bind("escape", hl.dsp.submap("reset"))
+    hl.dsp.submap("reset")
+end)
+
+-- hl.bind("ALT + 0",             hl.dsp.focus({ workspace = "10"}))
+
+-- misspelled for search defeat ShyFT
+
+-- hl.bind("ALT + ShyFT + 0",     hl.dsp.window.move(  {   workspace = "10" }    ))
+
+hl.bind("ALT + 1",             hl.dsp.focus({ workspace = "1"}))
+hl.bind("ALT + SHIFT + 1",     hl.dsp.window.move(  {   workspace = "1" }    ))
+hl.bind("ALT + 2",             hl.dsp.focus({ workspace = "2"}))
+hl.bind("ALT + SHIFT + 2",     hl.dsp.window.move(  {   workspace = "2" }    ))
+hl.bind("ALT + 3",             hl.dsp.focus({ workspace = "3"}))
+hl.bind("ALT + SHIFT + 3",     hl.dsp.window.move(  {   workspace = "3" }    ))
+hl.bind("ALT + 4",             hl.dsp.focus({ workspace = "4"}))
+hl.bind("ALT + SHIFT + 4",     hl.dsp.window.move(  {   workspace = "4" }    ))
+hl.bind("ALT + 5",             hl.dsp.focus({ workspace = "5"}))
+hl.bind("ALT + SHIFT + 5",     hl.dsp.window.move(  {   workspace = "5" }    ))
+hl.bind("ALT + 6",             hl.dsp.focus({ workspace = "6"}))
+hl.bind("ALT + SHIFT + 6",     hl.dsp.window.move(  {   workspace = "6" }    ))
+hl.bind("ALT + 7",             hl.dsp.focus({ workspace = "7"}))
+hl.bind("ALT + SHIFT + 7",     hl.dsp.window.move(  {   workspace = "7" }    ))
+hl.bind("ALT + 8",             hl.dsp.focus({ workspace = "8"}))
+hl.bind("ALT + SHIFT + 8",     hl.dsp.window.move(  {   workspace = "8" }    ))
+hl.bind("ALT + 9",             hl.dsp.focus({ workspace = "9"}))
+hl.bind("ALT + SHIFT + 9",     hl.dsp.window.move(  {   workspace = "9" }    ))
 
 local closeWindowBind = hl.bind(mainMod .. " + C", hl.dsp.window.close())
+
 -- closeWindowBind:set_enabled(false)
+
 hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
@@ -367,21 +500,24 @@ hl.bind(           " CTRL + ALT + left", hl.dsp.focus({workspace = "e-1" }))
 
 -- direction = "right" }))
 
-
 hl.bind(mainMod .. " + up",    hl.dsp.focus({ direction = "up" }))
 hl.bind(mainMod .. " + down",  hl.dsp.focus({ direction = "down" }))
 
 -- Switch workspaces with mainMod + [0-9]
--- Move active window to a workspace with mainMod + SHIFT + [0-9]
-for i = 1, 10 do
-    local key = i % 10 -- 10 maps to key 0
-    hl.bind(mainMod .. " + " .. key,             hl.dsp.focus({ workspace = i}))
-    hl.bind(mainMod .. " + SHIFT + " .. key,     hl.dsp.window.move({ workspace = i }))
-end
+-- Move active window to a workspace with mainMod + ShyFT + [0-9]
+
+-- TODO 25 Nov restore this:
+
+-- for i = 1, 10 do
+--    local key = i % 10 -- 10 maps to key 0
+--    hl.bind(mainMod .. " + " .. key,             hl.dsp.focus({ workspace = i}))
+--    hl.bind(mainMod .. " + SHIFT + " .. key,     hl.dsp.window.move({ workspace = i }))
+-- end
+
 
 -- Example special workspace (scratchpad)
-hl.bind(mainMod .. " + S",         hl.dsp.workspace.toggle_special("magic"))
-hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" }))
+-- hl.bind(mainMod .. " + S",         hl.dsp.workspace.toggle_special("magic"))
+-- TODO RESTORE THIS 25 Nov hl.bind(mainMod .. " + ShyFT + S", hl.dsp.window.move({ workspace = "special:magic" }))
 
 -- Scroll through existing workspaces with mainMod + scroll
 hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
@@ -422,6 +558,7 @@ local suppressMaximizeRule = hl.window_rule({
 
     suppress_event = "maximize",
 })
+
 -- suppressMaximizeRule:set_enabled(false)
 
 hl.window_rule({
@@ -439,14 +576,6 @@ hl.window_rule({
     no_focus = true,
 })
 
--- Layer rules also return a handle.
--- local overlayLayerRule = hl.layer_rule({
---     name  = "no-anim-overlay",
---     match = { namespace = "^my-overlay$" },
---     no_anim = true,
--- })
--- overlayLayerRule:set_enabled(false)
-
 -- Hyprland-run windowrule
 hl.window_rule({
     name  = "move-hyprland-run",
@@ -457,14 +586,12 @@ hl.window_rule({
 })
 
 
-
 hl.window_rule({
     match = {
         float = true,
         class = "kirtenoyia"
     },
     opacity = "0.5 0.5" })
-
 
 
 hl.window_rule({
@@ -479,7 +606,18 @@ hl.workspace_rule({
   persistent = true
   })
 
+-- scratch pad begin
+
+
+
+
+
+
+-- scratch pad end
+
 -- hl.workspace_rule({
 -- workspace = 1, defaultName = a, persistent = true
 -- workspace = 1, persistent = true
 -- })
+
+-- END.
